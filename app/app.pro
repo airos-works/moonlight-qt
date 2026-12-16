@@ -148,6 +148,11 @@ unix:if(!macx|disable-prebuilts) {
         }
     }
 }
+haiku {
+    # air/OS (Haiku): sockets live in libnetwork; the Be API for the
+    # native integration (app_haiku.cpp)
+    LIBS += -lnetwork -lbe
+}
 win32 {
     LIBS += -llibssl -llibcrypto -llibexpat -lSDL2 -lSDL2_ttf -lavcodec -lavutil -lswscale -lopus -ldxgi -ld3d11 -llibplacebo
     CONFIG += ffmpeg libplacebo
@@ -355,7 +360,7 @@ libplacebo {
         SOURCES += streaming/video/ffmpeg-renderers/plvk_objc.mm
     }
 }
-config_EGL {
+config_EGL:!haiku {
     message(EGL renderer selected)
 
     CONFIG += egl

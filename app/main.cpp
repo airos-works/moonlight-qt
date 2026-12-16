@@ -691,6 +691,18 @@ int main(int argc, char *argv[])
     qputenv("MTL_SHADER_VALIDATION", "1");
 #endif
 
+#ifdef Q_OS_HAIKU
+    // air/OS (Haiku): the Haiku platform plugin's OpenGL emulates OSMesa with a
+    // BGLView that is never attached to a window, which renders nothing on the
+    // GPU drivers (radeonsi through EGL) and is slower than the CPU everywhere
+    // else. Qt Quick's software scene graph draws the whole UI correctly, so
+    // use it unless the user asks for something else. Streaming does not use
+    // Qt's rendering at all (SDL draws the video).
+    if (!qEnvironmentVariableIsSet("QT_QUICK_BACKEND") && !qEnvironmentVariableIsSet("QSG_RHI_BACKEND")) {
+        qputenv("QT_QUICK_BACKEND", "software");
+    }
+#endif
+
     // We don't want system proxies to apply to us
     QNetworkProxyFactory::setUseSystemConfiguration(false);
 

@@ -1,0 +1,17 @@
+# HaikuPorts packages Moonlight on air/OS builds against (airos/setup-sysroot.sh)
+qt6_tools_devel
+qt6_declarative_devel
+qt6_svg_devel
+devel:libqt6core
+devel:libqt6gui
+devel:libqt6network
+devel:libqt6quick
+devel:libqt6quickcontrols2
+devel:libqt6svg
+devel:libsdl2_2.0
+devel:libsdl2_ttf_2.0
+devel:libssl
+devel:libcrypto
+devel:libexpat
+devel:libopus
+ffmpeg8_devel

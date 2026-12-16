@@ -179,8 +179,8 @@ bool WMUtils::isRunningWayland()
 
 bool WMUtils::isRunningWindowManager()
 {
-#if defined(Q_OS_WIN) || defined(Q_OS_DARWIN)
-    // Windows and macOS are always running a window manager
+#if defined(Q_OS_WIN) || defined(Q_OS_DARWIN) || defined(Q_OS_HAIKU)
+    // Windows, macOS and Haiku (air/OS) are always running a window manager
     return true;
 #else
     // On Unix OSes, look for Wayland or X
@@ -195,8 +195,8 @@ bool WMUtils::isRunningDesktopEnvironment()
         return value;
     }
 
-#if defined(Q_OS_WIN) || defined(Q_OS_DARWIN)
-    // Windows and macOS are always running a desktop environment
+#if defined(Q_OS_WIN) || defined(Q_OS_DARWIN) || defined(Q_OS_HAIKU)
+    // Windows, macOS and Haiku (air/OS) are always running a desktop environment
     return true;
 #elif defined(EMBEDDED_BUILD)
     // Embedded systems don't run desktop environments
