@@ -1432,8 +1432,11 @@ void Session::updateOptimalWindowDisplayMode()
     // scaled desktop resolution setting.
     if (SDL_GetDesktopDisplayMode(displayIndex, &desktopMode) == 0) {
         // If this doesn't fit the selected resolution, use the native
-        // resolution of the panel (unscaled).
-        if (desktopMode.w < m_ActiveVideoWidth || desktopMode.h < m_ActiveVideoHeight) {
+        // resolution of the panel (unscaled). Not on air/OS: there programs
+        // keep the desktop's mode, in its units, and render the panel's
+        // pixels in a high DPI window.
+        if ((desktopMode.w < m_ActiveVideoWidth || desktopMode.h < m_ActiveVideoHeight) &&
+                strcmp(SDL_GetCurrentVideoDriver(), "haiku") != 0) {
             SDL_Rect safeArea;
             if (!StreamUtils::getNativeDesktopMode(displayIndex, &desktopMode, &safeArea)) {
                 return;

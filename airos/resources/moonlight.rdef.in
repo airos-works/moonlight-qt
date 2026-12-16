@@ -1,0 +1,22 @@
+// Moonlight's resources on air/OS: airos/build.sh fills in the version and
+// the icon (airos/resources/moonlight.hvif, from airos/tools/make-icon.py).
+// The Qt platform plug-in takes the signature from here.
+resource app_signature "@APP_SIGNATURE@";
+
+resource app_flags B_MULTIPLE_LAUNCH;
+
+resource app_version {
+	major  = @MAJOR@,
+	middle = @MIDDLE@,
+	minor  = @MINOR@,
+
+	variety = B_APPV_FINAL,
+	internal = @INTERNAL@,
+
+	short_info = "Moonlight",
+	long_info = "Moonlight @VERSION@ for air/OS: stream games and desktops from Sunshine or a GeForce Experience PC"
+};
+
+resource vector_icon {
+@VECTOR_ICON@
+};

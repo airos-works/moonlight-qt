@@ -87,6 +87,18 @@ bool SdlRenderer::isRenderThreadSupported()
                 "SDL renderer backend: %s",
                 info.name);
 
+    {
+        // On scaled (high DPI) desktops the renderer may have more pixels
+        // than the window has coordinate units
+        int windowW, windowH, outputW, outputH;
+        SDL_GetWindowSize(SDL_RenderGetWindow(m_Renderer), &windowW, &windowH);
+        if (SDL_GetRendererOutputSize(m_Renderer, &outputW, &outputH) == 0) {
+            SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
+                        "SDL renderer output: %dx%d pixels for a %dx%d window",
+                        outputW, outputH, windowW, windowH);
+        }
+    }
+
     if (info.name != QString("direct3d11") &&
         info.name != QString("direct3d12") &&
         info.name != QString("metal")) {

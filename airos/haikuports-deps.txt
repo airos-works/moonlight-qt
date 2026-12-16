@@ -14,4 +14,4 @@ devel:libssl
 devel:libcrypto
 devel:libexpat
 devel:libopus
-ffmpeg8_devel
+devel:libdav1d

@@ -6,7 +6,13 @@
 #   2. qmake (the host Qt's, of the target Qt's version) with a qt.conf that
 #      takes the target Qt's headers, libraries and module files from the
 #      sysroot and the code generators (moc, rcc, qmlcachegen) from the host
-#   3. make in $MOONLIGHT_BUILD
+#   3. FFmpeg (airos/build-ffmpeg.sh: static, with VA-API) and SDL
+#      (airos/build-sdl.sh: Moonlight's own libSDL2, with air/OS's displays)
+#   4. make in $MOONLIGHT_BUILD, then the program's RPATH and resources
+#
+# The program finds its own libraries beside it: lib/ holds libSDL2, lib/va a
+# copy of libva for systems without the GPU userland (the system's, in
+# non-packaged/lib, comes first). airos-ci's build_moonlight packages it.
 #
 # Environment:
 #   AIROS_CI            airos-ci checkout (SDK paths, HaikuPorts resolver)
@@ -36,6 +42,7 @@ AIROS_CI=$AIROS_CI MOONLIGHT_SYSROOT=$SYSROOT_DIR "$ROOT/airos/setup-sysroot.sh"
 # changes a build under way. Refreshed when the SDK's changes.
 sdk_env() { sed -n "s/^$1=//p" "$AIROS_SDK/$ARCH/env.sh"; }
 TRIPLET=$(sdk_env TRIPLET)
+TOOLS=$(sdk_env TOOLS)
 SDK_CROSS=$(sdk_env CROSS)
 CROSS_DIR=$WORK/cross-$ARCH
 sdk_tools=$(dirname "$(dirname "$SDK_CROSS")")
@@ -75,14 +82,51 @@ HostSpec=linux-g++
 TargetSpec=$ROOT/airos/mkspecs/airos-g++
 CONF
 
+note "FFmpeg ($ARCH)"
+FFMPEG=$WORK/ffmpeg-$ARCH
+"$ROOT/airos/build-ffmpeg.sh" "$ARCH" "$FFMPEG"
+
+note "SDL ($ARCH)"
+SDL=$WORK/sdl-$ARCH
+"$ROOT/airos/build-sdl.sh" "$ARCH" "$SDL"
+
 note "Moonlight ($ARCH)"
 # Haiku links every program as a shared object: bind the program's own
 # references at link time and give runtime_loader both hash tables.
 LFLAGS="-specs=$UNWIND_SPECS -Wl,-O1 -Wl,-Bsymbolic -Wl,--hash-style=both"
 if [[ ! -f $BUILD/Makefile || $ROOT/airos/build.sh -nt $BUILD/Makefile ]]; then
-	(cd "$BUILD" && "$HOSTQT/bin/qmake" -qtconf "$BUILD/qt.conf" "$ROOT/moonlight-qt.pro" \
+	(cd "$BUILD" && "$HOSTQT/bin/qmake" -r -qtconf "$BUILD/qt.conf" "$ROOT/moonlight-qt.pro" \
 		-spec "$ROOT/airos/mkspecs/airos-g++" \
-		CONFIG+=release CONFIG+=airos ${QMAKE_CONFIG:-} \
+		CONFIG+=release CONFIG+=airos CONFIG+=disable-ffmpeg AIROS_FFMPEG="$FFMPEG" ${QMAKE_CONFIG:-} \
 		"QMAKE_LFLAGS+=$LFLAGS")
 fi
 make -C "$BUILD" -j"$JOBS" "$@"
+
+# The program: its own libraries, then the GPU userland's (libva and its
+# drivers live in non-packaged/lib), then the fallback libva.
+[[ $# -eq 0 ]] || exit 0
+note "program"
+program=$BUILD/app/moonlight
+patchelf --force-rpath --set-rpath '$ORIGIN/lib:/boot/system/non-packaged/lib:$ORIGIN/lib/va' "$program"
+version=$(cat "$ROOT/app/version.txt")
+IFS=. read -r major middle minor <<< "$version"
+icon=$(xxd -p -c 32 "$ROOT/airos/resources/moonlight.hvif" | sed 's/.*/\t$"&"/')
+python3 - "$ROOT/airos/resources/moonlight.rdef.in" "$BUILD/moonlight.rdef" \
+	"application/x-vnd.moonlight-stream.Moonlight" "$version" "$major" "$middle" "${minor:-0}" "$icon" <<'PY'
+import sys
+src, out, signature, version, major, middle, minor, icon = sys.argv[1:]
+text = open(src).read()
+for key, value in (("APP_SIGNATURE", signature), ("VERSION", version), ("MAJOR", major),
+                   ("MIDDLE", middle), ("MINOR", minor), ("INTERNAL", "0"), ("VECTOR_ICON", icon)):
+    text = text.replace("@%s@" % key, value)
+open(out, "w").write(text)
+PY
+"$TOOLS/rc/rc" -o "$BUILD/moonlight.rsrc" "$BUILD/moonlight.rdef"
+"$TOOLS/xres" -o "$program" "$BUILD/moonlight.rsrc"
+# lib/: what the program loads from beside it
+rm -rf "$BUILD/lib"
+mkdir -p "$BUILD/lib/va"
+cp -L "$SDL/lib/libSDL2-2.0.so.0" "$BUILD/lib/"
+va=$AIROS_ROOT/gl/$ARCH-amdgpu/addon/lib
+cp -L "$va/libva.so.2" "$va/libva-drm.so.2" "$BUILD/lib/va/"
+echo "Moonlight $version: $program, $BUILD/lib"

@@ -359,7 +359,22 @@ bool StreamUtils::getNativeDesktopMode(int displayIndex, SDL_DisplayMode* mode, 
     // macOS and Wayland report a resolution that includes the DPI scaling factor. Picking
     // the first mode on Wayland will get the native resolution without the scaling factor
     // (and macOS is handled in the #ifdef above).
-    if (!strcmp(SDL_GetCurrentVideoDriver(), "wayland")) {
+    // air/OS's SDL gives modes in the desktop's units, like macOS, and the
+    // scale of the display as its DPI (96 for 100%).
+    if (!strcmp(SDL_GetCurrentVideoDriver(), "haiku")) {
+        float dpi;
+        if (SDL_GetDesktopDisplayMode(displayIndex, mode) != 0) {
+            SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
+                         "SDL_GetDesktopDisplayMode() failed: %s",
+                         SDL_GetError());
+            return false;
+        }
+        if (SDL_GetDisplayDPI(displayIndex, &dpi, nullptr, nullptr) == 0 && dpi > 96.0f) {
+            mode->w = (int)SDL_lroundf(mode->w * dpi / 96.0f);
+            mode->h = (int)SDL_lroundf(mode->h * dpi / 96.0f);
+        }
+    }
+    else if (!strcmp(SDL_GetCurrentVideoDriver(), "wayland")) {
         if (SDL_GetDisplayMode(displayIndex, 0, mode) != 0) {
             SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
                          "SDL_GetDisplayMode() failed: %s",

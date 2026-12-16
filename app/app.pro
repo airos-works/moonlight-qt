@@ -150,8 +150,23 @@ unix:if(!macx|disable-prebuilts) {
 }
 haiku {
     # air/OS (Haiku): sockets live in libnetwork; the Be API for the
-    # native integration (app_haiku.cpp)
+    # native integration
     LIBS += -lnetwork -lbe
+
+    # airos/build.sh builds Moonlight's own FFmpeg (static, with VA-API:
+    # the HaikuPorts one has none) and passes its prefix as AIROS_FFMPEG
+    !isEmpty(AIROS_FFMPEG) {
+        CONFIG += ffmpeg
+        INCLUDEPATH += $$AIROS_FFMPEG/include
+        LIBS += -L$$AIROS_FFMPEG/lib -lavcodec -lswscale -lavutil -ldav1d
+        exists($$AIROS_FFMPEG/include/libavutil/hwcontext_vaapi.h) {
+            message(VA-API decoding with read-back selected)
+            LIBS += -lva-drm -lva
+            DEFINES += HAVE_HAIKU_VAAPI
+            SOURCES += streaming/video/ffmpeg-renderers/haikuvaapi.cpp
+            HEADERS += streaming/video/ffmpeg-renderers/haikuvaapi.h
+        }
+    }
 }
 win32 {
     LIBS += -llibssl -llibcrypto -llibexpat -lSDL2 -lSDL2_ttf -lavcodec -lavutil -lswscale -lopus -ldxgi -ld3d11 -llibplacebo

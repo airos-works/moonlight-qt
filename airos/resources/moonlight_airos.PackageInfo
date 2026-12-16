@@ -1,0 +1,42 @@
+name			moonlight_airos
+version			6.2.0~airos1-2
+architecture		x86_64
+summary			"Moonlight game streaming for air/OS"
+description		"Moonlight (airos-works/moonlight-qt) streams games and desktops from a PC running Sunshine or GeForce Experience, with hardware video decoding (VA-API) on air/OS's GPU drivers, one monitor in full screen, sharp video on scaled displays and gamepad support."
+packager		"air/OS CI"
+vendor			"air/OS"
+copyrights		{
+	"2015-2026 Moonlight Game Streaming Project"
+}
+licenses		{
+	"GNU GPL v3"
+}
+urls			{
+	"https://github.com/airos-works/moonlight-qt"
+}
+provides		{
+	moonlight_airos = 6.2.0~airos1
+	app:Moonlight = 6.2.0
+}
+requires		{
+	haiku >= r1~beta6
+	lib:libQt6Core >= 6.10
+	lib:libQt6Gui >= 6.10
+	lib:libQt6Network >= 6.10
+	lib:libQt6OpenGL >= 6.10
+	lib:libQt6Qml >= 6.10
+	lib:libQt6Quick >= 6.10
+	lib:libQt6QuickControls2 >= 6.10
+	lib:libQt6Svg >= 6.10
+	qt6_declarative
+	qt6_svg
+	lib:libSDL2_2.0
+	lib:libSDL2_ttf_2.0
+	lib:libcrypto >= 3
+	lib:libssl >= 3
+	lib:libdav1d
+	lib:libexpat
+	lib:libopus
+	lib:libstdc++
+	lib:libgcc_s
+}

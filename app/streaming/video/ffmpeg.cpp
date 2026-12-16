@@ -18,6 +18,10 @@ extern "C" {
 #include "ffmpeg-renderers/sdlvid.h"
 #include "ffmpeg-renderers/genhwaccel.h"
 
+#ifdef HAVE_HAIKU_VAAPI
+#include "ffmpeg-renderers/haikuvaapi.h"
+#endif
+
 #ifdef Q_OS_WIN32
 #include "ffmpeg-renderers/dxva2.h"
 #include "ffmpeg-renderers/d3d11va.h"
@@ -1024,6 +1028,10 @@ IFFmpegRenderer* FFmpegVideoDecoder::createHwAccelRenderer(const AVCodecHWConfig
 #ifdef HAVE_LIBVA
         case AV_HWDEVICE_TYPE_VAAPI:
             return new VAAPIRenderer(pass);
+#endif
+#ifdef HAVE_HAIKU_VAAPI
+        case AV_HWDEVICE_TYPE_VAAPI:
+            return new HaikuVaapiRenderer();
 #endif
 #ifdef HAVE_LIBVDPAU
         case AV_HWDEVICE_TYPE_VDPAU:
