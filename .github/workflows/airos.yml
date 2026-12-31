@@ -17,6 +17,7 @@ jobs:
       app: moonlight
       repo-dir: moonlight-qt
       architectures: x86_64
-      submodules: true
+      # moonlight-common-c pins its own ENet and nanors submodules.
+      recursive-submodules: true
     permissions:
       contents: write
