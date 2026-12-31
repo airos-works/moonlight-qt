@@ -10,6 +10,18 @@ You can follow development on our [Discord server](https://moonlight-stream.org/
  [![Downloads](https://img.shields.io/github/downloads/moonlight-stream/moonlight-qt/total)](https://github.com/moonlight-stream/moonlight-qt/releases)
  [![Translation Status](https://hosted.weblate.org/widgets/moonlight/-/moonlight-qt/svg-badge.svg)](https://hosted.weblate.org/projects/moonlight/moonlight-qt/)
 
+<!-- airos-ci:latest-builds:start -->
+## Latest builds
+
+Built automatically by air/OS CI from commit `c0b4342` on 2026-12-31 ([all files](https://github.com/airos-works/moonlight-qt/releases/tag/latest)).
+
+| Architecture | Package |
+|---|---|
+| x86_64 | [moonlight_airos-6.2.0.airos1-2-x86_64.hpkg](https://github.com/airos-works/moonlight-qt/releases/download/latest/moonlight_airos-6.2.0.airos1-2-x86_64.hpkg) |
+
+Install with `pkgman install <file>`. Haiku SDK: x86_64 hrev60207-5101-gb4cf3bebb7, arm64 hrev60207-5101-gb4cf3bebb7.
+<!-- airos-ci:latest-builds:end -->
+
 ## Features
  - Hardware accelerated video decoding on Windows, Mac, and Linux
  - H.264, HEVC, and AV1 codec support (AV1 requires Sunshine and a supported host GPU)
