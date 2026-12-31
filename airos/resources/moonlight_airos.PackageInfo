@@ -1,5 +1,5 @@
 name			moonlight_airos
-version			6.2.0~airos1-2
+version			6.2.0~airos1-3
 architecture		x86_64
 summary			"Moonlight game streaming for air/OS"
 description		"Moonlight (airos-works/moonlight-qt) streams games and desktops from a PC running Sunshine or GeForce Experience, with hardware video decoding (VA-API) on air/OS's GPU drivers, one monitor in full screen, sharp video on scaled displays and gamepad support."

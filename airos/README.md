@@ -37,13 +37,16 @@ Linux with the air/OS SDK, and the package is `moonlight_airos`, installed at
 | --- | --- |
 | `apps/Moonlight/Moonlight` | the program |
 | `apps/Moonlight/lib/libSDL2-2.0.so.0` | Moonlight's SDL |
-| `apps/Moonlight/lib/va/` | fallback libva for systems without the GPU userland |
+| `apps/Moonlight/lib/va/` | fallback libva, libva-drm and libdrm for systems without the GPU userland |
 
 The RPATH is `$ORIGIN/lib:/boot/system/non-packaged/lib:$ORIGIN/lib/va`. The
 system's libva and VA drivers, in `non-packaged`, come before the fallback.
+The bundled libva-drm also checks its own directory for libdrm so Moonlight
+can start and use software decoding without the system GPU libraries.
 
 ## Building
 
+    git submodule update --init --recursive
     airos/build.sh x86_64                 # build in $MOONLIGHT_WORK (default /data3/airos/moonlight-work)
     SDL_COMMIT= SDL_SRC=... airos/build.sh x86_64   # with a local SDL checkout as it is
 

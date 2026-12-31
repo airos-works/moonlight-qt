@@ -11,7 +11,7 @@
 #   4. make in $MOONLIGHT_BUILD, then the program's RPATH and resources
 #
 # The program finds its own libraries beside it: lib/ holds libSDL2, lib/va a
-# copy of libva for systems without the GPU userland (the system's, in
+# copy of libva and libdrm for systems without the GPU userland (the system's, in
 # non-packaged/lib, comes first). airos-ci's build_moonlight packages it.
 #
 # Environment:
@@ -127,6 +127,11 @@ PY
 rm -rf "$BUILD/lib"
 mkdir -p "$BUILD/lib/va"
 cp -L "$SDL/lib/libSDL2-2.0.so.0" "$BUILD/lib/"
-va=$AIROS_ROOT/gl/$ARCH-amdgpu/addon/lib
-cp -L "$va/libva.so.2" "$va/libva-drm.so.2" "$BUILD/lib/va/"
+gpu=$AIROS_ROOT/gl/$ARCH-amdgpu
+cp -L "$gpu/addon/lib/libva.so.2" "$gpu/addon/lib/libva-drm.so.2" \
+	"$gpu/root/lib/libdrm.so.2" "$BUILD/lib/va/"
+# runtime_loader uses the requesting library's path for indirect dependencies.
+# Keep system drivers first, then look beside libva-drm for its libdrm.
+patchelf --force-rpath --set-rpath '/boot/system/non-packaged/lib:$ORIGIN' \
+	"$BUILD/lib/va/libva-drm.so.2"
 echo "Moonlight $version: $program, $BUILD/lib"
