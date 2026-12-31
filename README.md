@@ -13,11 +13,11 @@ You can follow development on our [Discord server](https://moonlight-stream.org/
 <!-- airos-ci:latest-builds:start -->
 ## Latest builds
 
-Built automatically by air/OS CI from commit `c0b4342` on 2026-12-31 ([all files](https://github.com/airos-works/moonlight-qt/releases/tag/latest)).
+Built automatically by air/OS CI from commit `956924e` on 2026-12-31 ([all files](https://github.com/airos-works/moonlight-qt/releases/tag/latest)).
 
 | Architecture | Package |
 |---|---|
-| x86_64 | [moonlight_airos-6.2.0.airos1-2-x86_64.hpkg](https://github.com/airos-works/moonlight-qt/releases/download/latest/moonlight_airos-6.2.0.airos1-2-x86_64.hpkg) |
+| x86_64 | [moonlight_airos-6.2.0.airos1-3-x86_64.hpkg](https://github.com/airos-works/moonlight-qt/releases/download/latest/moonlight_airos-6.2.0.airos1-3-x86_64.hpkg) |
 
 Install with `pkgman install <file>`. Haiku SDK: x86_64 hrev60207-5101-gb4cf3bebb7, arm64 hrev60207-5101-gb4cf3bebb7.
 <!-- airos-ci:latest-builds:end -->
